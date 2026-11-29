@@ -3,6 +3,7 @@
 
 # Kursunterlagen, Exposé und Notizen bleiben lokal
 SED502/
+DAT605/
 # alle PDFs ignorieren ...
 *.pdf
 # ... außer der Reflexion (das "!" nimmt sie wieder aus)
@@ -19,5 +20,9 @@ node_modules/
 dist/
 # lokale Dateien wie .env.local
 *.local
+# API-Keys gehören nie ins Repo, nur die Vorlage .env.example mit Platzhaltern
+.env
+.env.*
+!.env.example
 # Logdateien von npm
 *.log

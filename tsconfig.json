@@ -37,8 +37,11 @@
     // Nur TypeScript-Syntax, die beim Übersetzen einfach wegfällt (z. B. kein "enum")
     "erasableSyntaxOnly": true,
     // Fehler, wenn bei "switch" ein "break" vergessen wird
-    "noFallthroughCasesInSwitch": true
+    "noFallthroughCasesInSwitch": true,
+
+    // JSX in .tsx-Dateien wird für React übersetzt (ohne "import React" in jeder Datei)
+    "jsx": "react-jsx"
   },
-  // Geprüft wird alles im Ordner src
-  "include": ["src"]
+  // Geprüft wird alles im Ordner src und die Vite-Konfiguration
+  "include": ["src", "vite.config.ts"]
 }

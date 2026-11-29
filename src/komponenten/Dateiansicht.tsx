@@ -1,5 +1,6 @@
 import { BRANCH } from '../hooks/useGithubDatei.ts'
 import type { GithubDatei } from '../hooks/useGithubDatei.ts'
+import { zeilenVon } from '../utils/prompts.ts'
 
 interface DateiansichtProps {
   datei: GithubDatei
@@ -7,8 +8,8 @@ interface DateiansichtProps {
 
 // Zeigt eine Datei mit Zeilennummern. Die Nummern kommen vom <ol>, so passen sie zu den Befunden.
 export default function Dateiansicht({ datei }: DateiansichtProps) {
-  // Ohne replace gäbe der Zeilenumbruch am Dateiende eine leere letzte Zeile
-  const zeilen = datei.text.replace(/\n$/, '').split('\n')
+  // Gleiche Aufteilung wie im Prompt, sonst stimmen die Zeilennummern nicht
+  const zeilen = zeilenVon(datei.text)
 
   return (
     <figure className="dateiansicht">

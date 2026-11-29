@@ -17,6 +17,7 @@ export const dateien: Datei[] = [
     // intern, aber nach Prüfung freigegeben
     externFreigegeben: true,
     pfad: 'beispiele/wiki-entwurf.md',
+    art: 'text',
   },
   {
     id: 'code',
@@ -24,6 +25,7 @@ export const dateien: Datei[] = [
     stufe: 'oeffentlich',
     externFreigegeben: true,
     pfad: 'beispiele/beispiel.ts',
+    art: 'code',
   },
 ]
 

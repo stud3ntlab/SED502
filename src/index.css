@@ -117,6 +117,14 @@ fieldset small {
   color: var(--text-grau);
 }
 
+/* Der Text kommt als reiner Text mit Zeilenumbrüchen, pre-wrap zeigt sie an */
+.befund-text {
+  padding: 0.5rem 1rem;
+  background-color: var(--flaeche);
+  border-radius: 0.5rem;
+  white-space: pre-wrap;
+}
+
 dt {
   font-weight: bold;
 }
@@ -132,7 +140,8 @@ footer {
 
 /* Sichtbarer Fokus: :focus-visible greift bei Tastaturbedienung, nicht beim Mausklick */
 a:focus-visible,
-input:focus-visible {
+input:focus-visible,
+button:focus-visible {
   outline: 3px solid var(--fokus);
   outline-offset: 2px;
 }

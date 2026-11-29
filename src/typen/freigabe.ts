@@ -17,6 +17,8 @@ export interface Eintrag {
 // Eine Datei aus beispiele/, pfad ist der Pfad im Repo für die GitHub-API
 export interface Datei extends Eintrag {
   readonly pfad: string
+  // Die Art bestimmt das Prüfprofil: Ein Text wird anders geprüft als Code
+  readonly art: 'text' | 'code'
 }
 
 // Die Notiz steht direkt im Code, sie muss nicht geladen werden

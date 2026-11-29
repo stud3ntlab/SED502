@@ -96,14 +96,6 @@ fieldset label {
   border-left-color: var(--gesperrt);
 }
 
-/* Regeln als abgesetzter Kasten, damit sie als Zusatzinfo erkennbar sind */
-aside {
-  margin: 1.5rem 0;
-  padding: 0.5rem 1rem;
-  background-color: var(--flaeche);
-  border-radius: 0.5rem;
-}
-
 dt {
   font-weight: bold;
 }

@@ -62,7 +62,10 @@ export default function Pruefauftrag() {
       {/* Gesperrt: kein Link, damit man gar nicht erst zum Bericht kommt */}
       {ergebnis.erlaubt ? (
         <p>
-          <Link to={`/bericht?datei=${datei.id}`}>Weiter zum Prüfbericht</Link>
+          {/* notiz=1 nimmt die Notiz mit, der Bericht prüft die Freigabe dann selbst noch einmal */}
+          <Link to={`/bericht?datei=${datei.id}${mitNotiz ? '&notiz=1' : ''}`}>
+            Weiter zum Prüfbericht
+          </Link>
         </p>
       ) : (
         <p>Solange die Auswahl gesperrt ist, geht es nicht weiter zum Prüfbericht.</p>

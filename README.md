@@ -1,6 +1,10 @@
-> ESA 1 · SED502 Frontend Development · FernFH · WS 2026/27
+> ESA 2 · SED502 Frontend Development · FernFH · WS 2026/27 · Gruppenarbeit
 
-# Freigabe-Prüfstand
+# Council-Prüfstand
+
+**In Arbeit:** Dieses README wird bis zur Abgabe von ESA 2 neu geschrieben. Der Text unten
+beschreibt noch ESA 1 (Freigabe-Prüfstand). Der abgegebene Stand von ESA 1 liegt unter dem Tag
+[`esa1`](https://github.com/stud3ntlab/SED502/tree/esa1).
 
 Eine kleine Webseite, die prüft, ob ein Auftrag an ein KI-Modell geschickt werden darf.
 Man wählt aus, welche Einträge aus einer Wissensbasis im Auftrag stehen sollen und ob der Auftrag an ein

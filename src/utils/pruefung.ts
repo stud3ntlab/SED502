@@ -1,8 +1,8 @@
 // Prüflogik: Darf der Auftrag so an das gewählte Ziel geschickt werden?
-// Die Anzeige auf der Seite macht main.ts.
+// Die Anzeige auf der Seite machen die Seiten in src/seiten.
 
-// "import type": Aus daten.ts werden nur Typen gebraucht, die Zeile fällt beim Übersetzen weg
-import type { Eintrag, Stufe, Ziel } from './daten.ts'
+// "import type": Aus freigabe.ts werden nur Typen gebraucht, die Zeile fällt beim Übersetzen weg
+import type { Eintrag, Stufe, Ziel } from '../typen/freigabe.ts'
 
 // Interface für das Ergebnis der Prüfung
 export interface Pruefergebnis {

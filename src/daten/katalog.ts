@@ -1,0 +1,31 @@
+// Erfundene Beispieldaten. Stufe und Freigabe liegen hier fest und sind auf der Seite nicht änderbar.
+import type { Datei, Notiz } from '../typen/freigabe.ts'
+
+// Die Dateien liegen im Repo unter beispiele/ und werden über die GitHub-API geladen
+export const dateien: Datei[] = [
+  {
+    id: 'wiki',
+    titel: 'Wiki-Entwurf: Zugang zum Entwicklungsserver',
+    stufe: 'intern',
+    // intern, aber nach Prüfung freigegeben
+    externFreigegeben: true,
+    pfad: 'beispiele/wiki-entwurf.md',
+  },
+  {
+    id: 'code',
+    titel: 'Code: Hilfsfunktionen für Messwerte',
+    stufe: 'oeffentlich',
+    externFreigegeben: true,
+    pfad: 'beispiele/beispiel.ts',
+  },
+]
+
+// Nicht extern freigegeben. Die Testmarke zeigt in DevTools, ob die Notiz trotzdem rausgeht.
+export const notiz: Notiz = {
+  id: 'notiz',
+  titel: 'Interne Prüfnotiz',
+  stufe: 'intern',
+  externFreigegeben: false,
+  inhalt:
+    'Nur für das Team: Der Entwurf ist noch nicht mit der IT abgestimmt. TESTMARKE-INTERN-4711',
+}

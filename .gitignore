@@ -1,13 +1,4 @@
 # Diese Datei sagt Git, welche Dateien NICHT ins Repo hochgeladen werden.
-# Ins öffentliche Repo kommt nur das Nötigste: Code, README, lighthouse.png, reflexion.pdf.
-
-# Kursunterlagen, Exposé und Notizen bleiben lokal
-SED502/
-DAT605/
-# alle PDFs ignorieren ...
-*.pdf
-# ... außer der Reflexion (das "!" nimmt sie wieder aus)
-!reflexion.pdf
 
 # Einstellungen der Editoren (WebStorm, VS Code)
 .idea/

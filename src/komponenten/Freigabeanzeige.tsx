@@ -1,0 +1,42 @@
+import { stufenText } from '../daten/katalog.ts'
+import type { Pruefergebnis } from '../utils/pruefung.ts'
+
+interface FreigabeanzeigeProps {
+  ergebnis: Pruefergebnis
+}
+
+// Texte wie in zeigeErgebnis aus ESA 1. Das Ziel ist immer extern, weil beide Modelle in der Cloud laufen.
+function entscheidungText(ergebnis: Pruefergebnis): string {
+  if (ergebnis.keineAuswahl) {
+    return 'Gesperrt: Kein Eintrag ausgewählt.'
+  }
+  if (ergebnis.erlaubt) {
+    return 'Erlaubt: Alle ausgewählten Einträge sind extern freigegeben.'
+  }
+  return 'Gesperrt: Nicht alle Einträge sind extern freigegeben.'
+}
+
+export default function Freigabeanzeige({ ergebnis }: FreigabeanzeigeProps) {
+  return (
+    // aria-live: Screenreader lesen Änderungen an der Entscheidung vor
+    <section aria-labelledby="freigabe-titel" aria-live="polite">
+      <h3 id="freigabe-titel">Freigabe</h3>
+      {/* Die Farbe ergänzt nur den Text „Erlaubt“ bzw. „Gesperrt“, die Info hängt nicht allein an ihr */}
+      <p className={ergebnis.erlaubt ? 'entscheidung erlaubt' : 'entscheidung gesperrt'}>
+        {entscheidungText(ergebnis)}
+      </p>
+      <p>
+        Höchste Stufe:{' '}
+        <strong>{ergebnis.hoechsteStufe ? stufenText[ergebnis.hoechsteStufe] : '–'}</strong>
+      </p>
+      <h4>Blockierende Einträge</h4>
+      <ul>
+        {ergebnis.blockierende.length > 0 ? (
+          ergebnis.blockierende.map((eintrag) => <li key={eintrag.id}>{eintrag.titel}</li>)
+        ) : (
+          <li>keine</li>
+        )}
+      </ul>
+    </section>
+  )
+}

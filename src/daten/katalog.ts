@@ -1,5 +1,12 @@
 // Erfundene Beispieldaten. Stufe und Freigabe liegen hier fest und sind auf der Seite nicht änderbar.
-import type { Datei, Notiz } from '../typen/freigabe.ts'
+import type { Datei, Notiz, Stufe } from '../typen/freigabe.ts'
+
+// Anzeigetext je Stufe. Record<Stufe, string> erzwingt, dass jede Stufe einen Text hat.
+export const stufenText: Record<Stufe, string> = {
+  oeffentlich: 'öffentlich',
+  intern: 'intern',
+  sensitiv: 'sensitiv',
+}
 
 // Die Dateien liegen im Repo unter beispiele/ und werden über die GitHub-API geladen
 export const dateien: Datei[] = [

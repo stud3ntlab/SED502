@@ -65,35 +65,56 @@ fieldset label {
   margin: 0.25rem 0;
 }
 
-#eintrag-liste {
-  padding: 0;
-  list-style: none;
-}
-
 /* Stufe und Freigabe unter dem Titel, etwas kleiner und grau */
-#eintrag-liste small {
+fieldset small {
   display: block;
   margin-left: 1.5rem;
   color: var(--text-grau);
 }
 
 /* Die Farbe ergänzt nur den Text "Erlaubt:" bzw. "Gesperrt:", die Info hängt nicht allein an ihr */
-#entscheidung {
+.entscheidung {
   padding: 0.5rem 1rem;
   border-left: 0.4rem solid var(--rand);
   font-weight: bold;
 }
 
-#entscheidung.erlaubt {
+.entscheidung.erlaubt {
   color: var(--erlaubt);
   background-color: var(--erlaubt-flaeche);
   border-left-color: var(--erlaubt);
 }
 
-#entscheidung.gesperrt {
+.entscheidung.gesperrt {
   color: var(--gesperrt);
   background-color: var(--gesperrt-flaeche);
   border-left-color: var(--gesperrt);
+}
+
+/* Datei in Monospace auf grauer Fläche. Lange Zeilen werden umgebrochen, so muss niemand waagrecht scrollen. */
+.dateiansicht {
+  margin: 0;
+}
+
+.dateiansicht figcaption {
+  color: var(--text-grau);
+}
+
+.dateiansicht ol {
+  padding: 0.5rem 0.5rem 0.5rem 3rem;
+  background-color: var(--flaeche);
+  border-radius: 0.5rem;
+  font-family: ui-monospace, monospace;
+  font-size: 0.9rem;
+}
+
+.dateiansicht li {
+  white-space: pre-wrap;
+}
+
+/* Zeilennummern grau, damit sie sich vom Inhalt abheben */
+.dateiansicht li::marker {
+  color: var(--text-grau);
 }
 
 dt {

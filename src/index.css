@@ -39,13 +39,18 @@ a {
   color: var(--link);
 }
 
-/* Sprunglinks nebeneinander statt untereinander */
+/* Links der Navigation nebeneinander statt untereinander */
 nav ul {
   display: flex;
   flex-wrap: wrap;
   gap: 1rem;
   padding: 0;
   list-style: none;
+}
+
+/* NavLink setzt aria-current="page", so sieht man und hört der Screenreader, wo man gerade ist */
+nav a[aria-current='page'] {
+  font-weight: bold;
 }
 
 fieldset {

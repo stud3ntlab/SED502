@@ -2,6 +2,8 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import App from './App.tsx'
+// Styles aus ESA 1, Vite baut die CSS-Datei beim Build mit ein
+import './index.css'
 
 // Null-Prüfung wie in ESA 1: Fehlt #root, gibt es sofort eine klare Fehlermeldung
 const root = document.getElementById('root')

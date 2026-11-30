@@ -2,16 +2,10 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import Dateiansicht from '../komponenten/Dateiansicht.tsx'
 import Freigabeanzeige from '../komponenten/Freigabeanzeige.tsx'
-import { dateien, notiz, stufenText } from '../daten/katalog.ts'
+import { dateien, details, notiz } from '../daten/katalog.ts'
 import { useGithubDatei } from '../hooks/useGithubDatei.ts'
 import type { Datei, Eintrag } from '../typen/freigabe.ts'
 import { pruefeAuftrag } from '../utils/pruefung.ts'
-
-// Stufe und Freigabe als Text, nicht nur als Farbe (wie in ESA 1)
-function details(eintrag: Eintrag): string {
-  const freigabe = eintrag.externFreigegeben ? 'ja' : 'nein'
-  return `Stufe: ${stufenText[eintrag.stufe]} · extern freigegeben: ${freigabe}`
-}
 
 export default function Pruefauftrag() {
   const [datei, setDatei] = useState<Datei>(dateien[0])

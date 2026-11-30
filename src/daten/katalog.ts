@@ -1,11 +1,17 @@
 // Erfundene Beispieldaten. Stufe und Freigabe liegen hier fest und sind auf der Seite nicht änderbar.
-import type { Datei, Notiz, Stufe } from '../typen/freigabe.ts'
+import type { Datei, Eintrag, Notiz, Stufe } from '../typen/freigabe.ts'
 
 // Anzeigetext je Stufe. Record<Stufe, string> erzwingt, dass jede Stufe einen Text hat.
 export const stufenText: Record<Stufe, string> = {
   oeffentlich: 'öffentlich',
   intern: 'intern',
   sensitiv: 'sensitiv',
+}
+
+// Stufe und Freigabe als Text, nicht nur als Farbe (wie in ESA 1)
+export function details(eintrag: Eintrag): string {
+  const freigabe = eintrag.externFreigegeben ? 'ja' : 'nein'
+  return `Stufe: ${stufenText[eintrag.stufe]} · extern freigegeben: ${freigabe}`
 }
 
 // Die Dateien liegen im Repo unter beispiele/ und werden über die GitHub-API geladen

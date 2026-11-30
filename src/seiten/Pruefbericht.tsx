@@ -7,6 +7,7 @@ import { useAI } from '../hooks/useAI.ts'
 import type { AIStatus } from '../hooks/useAI.ts'
 import { useGithubDatei } from '../hooks/useGithubDatei.ts'
 import type { Datei, Eintrag } from '../typen/freigabe.ts'
+import { abgeleitet } from '../utils/ableitung.ts'
 import { MODELL_A, MODELL_B } from '../utils/aiStream.ts'
 import type { Nachricht } from '../utils/aiStream.ts'
 import { befundPrompt, gegenpruefungPrompt } from '../utils/prompts.ts'
@@ -40,10 +41,13 @@ export default function Pruefbericht() {
   const mitNotiz = parameter.get('notiz') === '1'
   const auswahl: Eintrag[] = mitNotiz ? [datei, notiz] : [datei]
   const ergebnis = pruefeAuftrag(auswahl, 'extern')
+  const befund1 = abgeleitet('befund-1', 'Befund 1', auswahl)
+  const befund2 = abgeleitet('befund-2', 'Befund 2', auswahl)
+  const gegenpruefung = abgeleitet('gegenpruefung', 'Gegenprüfung', [datei, befund1, befund2])
 
-  // Alle KI-Aufrufe laufen hier durch. Vor jedem Aufruf wird neu geprüft, bei „Gesperrt“ geht nichts raus.
-  async function frage(ki: AIStatus, nachrichten: Nachricht[]): Promise<string> {
-    if (!pruefeAuftrag(auswahl, 'extern').erlaubt) {
+  // Alle KI-Aufrufe laufen hier durch. Geprüft werden genau die Einträge, die bei diesem Aufruf rausgehen.
+  async function frage(ki: AIStatus, nachrichten: Nachricht[], eintraege: Eintrag[]): Promise<string> {
+    if (!pruefeAuftrag(eintraege, 'extern').erlaubt) {
       return ''
     }
     return ki.starte(nachrichten)
@@ -53,12 +57,19 @@ export default function Pruefbericht() {
   async function pruefe(gewaehlt: Datei, text: string): Promise<void> {
     // Die Notiz kommt mit, wenn sie gewählt ist. Ob sie rausgehen darf, entscheidet frage().
     const prompt = befundPrompt(gewaehlt, text, mitNotiz ? notiz : undefined)
-    const [befund1, befund2] = await Promise.all([frage(a, prompt), frage(b, prompt)])
+    const [antwort1, antwort2] = await Promise.all([
+      frage(a, prompt, auswahl),
+      frage(b, prompt, auswahl),
+    ])
     // Fehlt ein Befund (Fehler oder gesperrt), gibt es nichts zu vergleichen
-    if (befund1 === '' || befund2 === '') {
+    if (antwort1 === '' || antwort2 === '') {
       return
     }
-    await frage(gegen, gegenpruefungPrompt(gewaehlt, text, befund1, befund2))
+    await frage(gegen, gegenpruefungPrompt(gewaehlt, text, antwort1, antwort2), [
+      gewaehlt,
+      befund1,
+      befund2,
+    ])
   }
 
   // Nur Start und Ende ansagen, nicht jedes Wortstück
@@ -89,9 +100,9 @@ export default function Pruefbericht() {
       </p>
       <p role="status">{status}</p>
 
-      <Befund titel="Befund 1" modell={MODELL_A} ki={a} />
-      <Befund titel="Befund 2" modell={MODELL_B} ki={b} />
-      <Befund titel="Gegenprüfung" modell={MODELL_A} ki={gegen} />
+      <Befund eintrag={befund1} modell={MODELL_A} ki={a} />
+      <Befund eintrag={befund2} modell={MODELL_B} ki={b} />
+      <Befund eintrag={gegenpruefung} modell={MODELL_A} ki={gegen} />
 
       <section aria-labelledby="datei-titel">
         <h3 id="datei-titel">Geprüfte Datei</h3>

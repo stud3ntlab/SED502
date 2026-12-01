@@ -7,6 +7,7 @@ export interface AIStatus {
   readonly isStreaming: boolean
   readonly fehler: string | null
   readonly starte: (nachrichten: Nachricht[]) => Promise<string>
+  readonly zuruecksetzen: () => void
 }
 
 // Ein Aufruf an ein Modell: hält den gestreamten Text und den Zustand für die Anzeige
@@ -36,5 +37,10 @@ export function useAI(modell: string): AIStatus {
     }
   }
 
-  return { text, isStreaming, fehler, starte }
+  function zuruecksetzen(): void {
+    setText('')
+    setFehler(null)
+  }
+
+  return { text, isStreaming, fehler, starte, zuruecksetzen }
 }

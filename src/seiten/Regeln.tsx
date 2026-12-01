@@ -28,6 +28,11 @@ export default function Regeln() {
       <p>
         <strong>Im Zweifel gesperrt:</strong> Ohne Auswahl wird nichts gesendet.
       </p>
+      <p>
+        <strong>KI-Ausgaben:</strong> Befunde und Gegenprüfung sind abgeleitetes Wissen. Sie bekommen die
+        höchste Stufe ihrer Quellen und sind nicht automatisch freigegeben. Erst wenn ein Mensch einen
+        Befund freigibt, darf er an ein weiteres Modell gehen.
+      </p>
 
       <h3>Wer sieht was</h3>
       <ul>
@@ -40,7 +45,7 @@ export default function Regeln() {
         </li>
         <li>
           <strong>Gegenprüfung (Modell A)</strong> bekommt die Datei und beide Befunde, nur als
-          „Befund 1“ und „Befund 2“ ohne Modellnamen.
+          „Befund 1“ und „Befund 2“ ohne Modellnamen, und erst nachdem ein Mensch beide freigegeben hat.
         </li>
         <li>
           <strong>Der Mensch</strong> sieht alles und entscheidet, was übernommen wird.

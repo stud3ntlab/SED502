@@ -1,8 +1,10 @@
+import { useId } from 'react'
 import { stufenText } from '../daten/katalog.ts'
 import type { Pruefergebnis } from '../utils/pruefung.ts'
 
 interface FreigabeanzeigeProps {
   ergebnis: Pruefergebnis
+  titel?: string
 }
 
 // Texte wie in zeigeErgebnis aus ESA 1. Das Ziel ist immer extern, weil beide Modelle in der Cloud laufen.
@@ -16,11 +18,14 @@ function entscheidungText(ergebnis: Pruefergebnis): string {
   return 'Gesperrt: Nicht alle Einträge sind extern freigegeben.'
 }
 
-export default function Freigabeanzeige({ ergebnis }: FreigabeanzeigeProps) {
+export default function Freigabeanzeige({ ergebnis, titel = 'Freigabe' }: FreigabeanzeigeProps) {
+  // Der Prüfbericht zeigt die Anzeige zweimal, deshalb keine feste id
+  const id = useId()
+
   return (
     // aria-live: Screenreader lesen Änderungen an der Entscheidung vor
-    <section aria-labelledby="freigabe-titel" aria-live="polite">
-      <h3 id="freigabe-titel">Freigabe</h3>
+    <section aria-labelledby={id} aria-live="polite">
+      <h3 id={id}>{titel}</h3>
       {/* Die Farbe ergänzt nur den Text „Erlaubt“ bzw. „Gesperrt“, die Info hängt nicht allein an ihr */}
       <p className={ergebnis.erlaubt ? 'entscheidung erlaubt' : 'entscheidung gesperrt'}>
         {entscheidungText(ergebnis)}

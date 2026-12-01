@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import Befund from '../komponenten/Befund.tsx'
 import Dateiansicht from '../komponenten/Dateiansicht.tsx'
@@ -24,6 +25,8 @@ export default function Pruefbericht() {
   const b = useAI(MODELL_B)
   const gegen = useAI(MODELL_A)
   const laeuft = a.isStreaming || b.isStreaming || gegen.isStreaming
+  const [frei1, setFrei1] = useState(false)
+  const [frei2, setFrei2] = useState(false)
 
   // Die Hooks oben müssen immer laufen, deshalb kommt diese Abfrage erst danach
   if (datei === undefined) {
@@ -41,9 +44,12 @@ export default function Pruefbericht() {
   const mitNotiz = parameter.get('notiz') === '1'
   const auswahl: Eintrag[] = mitNotiz ? [datei, notiz] : [datei]
   const ergebnis = pruefeAuftrag(auswahl, 'extern')
-  const befund1 = abgeleitet('befund-1', 'Befund 1', auswahl)
-  const befund2 = abgeleitet('befund-2', 'Befund 2', auswahl)
-  const gegenpruefung = abgeleitet('gegenpruefung', 'Gegenprüfung', [datei, befund1, befund2])
+  const befund1 = abgeleitet('befund-1', 'Befund 1', auswahl, frei1)
+  const befund2 = abgeleitet('befund-2', 'Befund 2', auswahl, frei2)
+  const gegenpruefung = abgeleitet('gegenpruefung', 'Gegenprüfung', [datei, befund1, befund2], false)
+  const ergebnisGegen = pruefeAuftrag([datei, befund1, befund2], 'extern')
+  const fertig1 = a.text !== '' && !a.isStreaming
+  const fertig2 = b.text !== '' && !b.isStreaming
 
   // Alle KI-Aufrufe laufen hier durch. Geprüft werden genau die Einträge, die bei diesem Aufruf rausgehen.
   async function frage(ki: AIStatus, nachrichten: Nachricht[], eintraege: Eintrag[]): Promise<string> {
@@ -53,19 +59,19 @@ export default function Pruefbericht() {
     return ki.starte(nachrichten)
   }
 
-  // A und B laufen gleichzeitig. Die Gegenprüfung braucht beide Befunde und startet erst danach.
-  async function pruefe(gewaehlt: Datei, text: string): Promise<void> {
+  // A und B laufen gleichzeitig. Ein neuer Durchlauf nimmt die alten Freigaben zurück.
+  async function starteBefunde(gewaehlt: Datei, text: string): Promise<void> {
+    setFrei1(false)
+    setFrei2(false)
+    gegen.zuruecksetzen()
     // Die Notiz kommt mit, wenn sie gewählt ist. Ob sie rausgehen darf, entscheidet frage().
     const prompt = befundPrompt(gewaehlt, text, mitNotiz ? notiz : undefined)
-    const [antwort1, antwort2] = await Promise.all([
-      frage(a, prompt, auswahl),
-      frage(b, prompt, auswahl),
-    ])
-    // Fehlt ein Befund (Fehler oder gesperrt), gibt es nichts zu vergleichen
-    if (antwort1 === '' || antwort2 === '') {
-      return
-    }
-    await frage(gegen, gegenpruefungPrompt(gewaehlt, text, antwort1, antwort2), [
+    await Promise.all([frage(a, prompt, auswahl), frage(b, prompt, auswahl)])
+  }
+
+  // Die Gegenprüfung startet erst, wenn ein Mensch beide Befunde freigegeben hat
+  async function starteGegenpruefung(gewaehlt: Datei, text: string): Promise<void> {
+    await frage(gegen, gegenpruefungPrompt(gewaehlt, text, a.text, b.text), [
       gewaehlt,
       befund1,
       befund2,
@@ -78,30 +84,66 @@ export default function Pruefbericht() {
     status = 'Prüfung läuft …'
   } else if (gegen.text !== '') {
     status = 'Prüfung fertig. Ein Mensch entscheidet, welche Vorschläge übernommen werden.'
+  } else if (fertig1 && fertig2) {
+    status = 'Befunde fertig. Bitte lesen und für die Gegenprüfung freigeben.'
   }
 
   return (
     <section aria-labelledby="bericht-titel">
       <h2 id="bericht-titel">Prüfbericht</h2>
       <p>
-        Datei: <strong>{datei.titel}</strong>. Zwei Modelle prüfen sie unabhängig voneinander, danach
-        vergleicht die Gegenprüfung beide Befunde.
+        Datei: <strong>{datei.titel}</strong>. Zwei Modelle prüfen sie unabhängig voneinander. Nach der
+        Freigabe durch einen Menschen vergleicht die Gegenprüfung beide Befunde.
       </p>
-      <Freigabeanzeige ergebnis={ergebnis} />
+      <Freigabeanzeige titel="Freigabe der Auswahl" ergebnis={ergebnis} />
       <p>
         {/* Gesperrt ohne Freigabe, ohne Datei oder während einer Prüfung. Die echte Sperre ist frage(). */}
         <button
           type="button"
           disabled={!ergebnis.erlaubt || geladen === null || laeuft}
-          onClick={() => geladen && pruefe(datei, geladen.text)}
+          onClick={() => geladen && starteBefunde(datei, geladen.text)}
         >
-          Prüfung starten
+          Befunde starten
         </button>
       </p>
       <p role="status">{status}</p>
 
       <Befund eintrag={befund1} modell={MODELL_A} ki={a} />
       <Befund eintrag={befund2} modell={MODELL_B} ki={b} />
+
+      <form>
+        <fieldset>
+          <legend>Befunde für die Gegenprüfung freigeben</legend>
+          <label>
+            <input
+              type="checkbox"
+              checked={frei1}
+              disabled={!fertig1 || laeuft}
+              onChange={(event) => setFrei1(event.target.checked)}
+            />{' '}
+            Befund 1 freigeben
+          </label>
+          <label>
+            <input
+              type="checkbox"
+              checked={frei2}
+              disabled={!fertig2 || laeuft}
+              onChange={(event) => setFrei2(event.target.checked)}
+            />{' '}
+            Befund 2 freigeben
+          </label>
+        </fieldset>
+      </form>
+      <Freigabeanzeige titel="Freigabe der Gegenprüfung" ergebnis={ergebnisGegen} />
+      <p>
+        <button
+          type="button"
+          disabled={!ergebnisGegen.erlaubt || geladen === null || laeuft}
+          onClick={() => geladen && starteGegenpruefung(datei, geladen.text)}
+        >
+          Gegenprüfung starten
+        </button>
+      </p>
       <Befund eintrag={gegenpruefung} modell={MODELL_A} ki={gegen} />
 
       <section aria-labelledby="datei-titel">

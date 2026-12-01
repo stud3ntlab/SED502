@@ -1,16 +1,21 @@
 import { useId } from 'react'
 import { stufenText } from '../daten/katalog.ts'
+import type { Ziel } from '../typen/freigabe.ts'
 import type { Pruefergebnis } from '../utils/pruefung.ts'
 
 interface FreigabeanzeigeProps {
   ergebnis: Pruefergebnis
   titel?: string
+  ziel?: Ziel
 }
 
-// Texte wie in zeigeErgebnis aus ESA 1. Das Ziel ist immer extern, weil beide Modelle in der Cloud laufen.
-function entscheidungText(ergebnis: Pruefergebnis): string {
+// Texte wie in zeigeErgebnis aus ESA 1
+function entscheidungText(ergebnis: Pruefergebnis, ziel: Ziel): string {
   if (ergebnis.keineAuswahl) {
     return 'Gesperrt: Kein Eintrag ausgewählt.'
+  }
+  if (ergebnis.erlaubt && ziel === 'lokal') {
+    return 'Erlaubt: Lokal dürfen alle Einträge verwendet werden.'
   }
   if (ergebnis.erlaubt) {
     return 'Erlaubt: Alle ausgewählten Einträge sind extern freigegeben.'
@@ -18,7 +23,11 @@ function entscheidungText(ergebnis: Pruefergebnis): string {
   return 'Gesperrt: Nicht alle Einträge sind extern freigegeben.'
 }
 
-export default function Freigabeanzeige({ ergebnis, titel = 'Freigabe' }: FreigabeanzeigeProps) {
+export default function Freigabeanzeige({
+  ergebnis,
+  titel = 'Freigabe',
+  ziel = 'extern',
+}: FreigabeanzeigeProps) {
   // Der Prüfbericht zeigt die Anzeige zweimal, deshalb keine feste id
   const id = useId()
 
@@ -28,7 +37,7 @@ export default function Freigabeanzeige({ ergebnis, titel = 'Freigabe' }: Freiga
       <h3 id={id}>{titel}</h3>
       {/* Die Farbe ergänzt nur den Text „Erlaubt“ bzw. „Gesperrt“, die Info hängt nicht allein an ihr */}
       <p className={ergebnis.erlaubt ? 'entscheidung erlaubt' : 'entscheidung gesperrt'}>
-        {entscheidungText(ergebnis)}
+        {entscheidungText(ergebnis, ziel)}
       </p>
       <p>
         Höchste Stufe:{' '}

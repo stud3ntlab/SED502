@@ -7,9 +7,9 @@ import { dateien, notiz } from '../daten/katalog.ts'
 import { useAI } from '../hooks/useAI.ts'
 import type { AIStatus } from '../hooks/useAI.ts'
 import { useGithubDatei } from '../hooks/useGithubDatei.ts'
-import type { Datei, Eintrag } from '../typen/freigabe.ts'
+import type { Datei, Eintrag, Ziel } from '../typen/freigabe.ts'
 import { abgeleitet } from '../utils/ableitung.ts'
-import { MODELL_A, MODELL_B } from '../utils/aiStream.ts'
+import { MODELL_A, MODELL_B, MODELL_LOKAL } from '../utils/aiStream.ts'
 import type { Nachricht } from '../utils/aiStream.ts'
 import { befundPrompt, gegenpruefungPrompt } from '../utils/prompts.ts'
 import { pruefeAuftrag } from '../utils/pruefung.ts'
@@ -24,7 +24,8 @@ export default function Pruefbericht() {
   const a = useAI(MODELL_A)
   const b = useAI(MODELL_B)
   const gegen = useAI(MODELL_A)
-  const laeuft = a.isStreaming || b.isStreaming || gegen.isStreaming
+  const lokal = useAI(MODELL_LOKAL)
+  const laeuft = a.isStreaming || b.isStreaming || gegen.isStreaming || lokal.isStreaming
   const [frei1, setFrei1] = useState(false)
   const [frei2, setFrei2] = useState(false)
 
@@ -43,17 +44,25 @@ export default function Pruefbericht() {
   // Die URL kann man von Hand ändern (z. B. notiz=1). Deshalb prüft der Bericht die Auswahl selbst.
   const mitNotiz = parameter.get('notiz') === '1'
   const auswahl: Eintrag[] = mitNotiz ? [datei, notiz] : [datei]
-  const ergebnis = pruefeAuftrag(auswahl, 'extern')
+  const ergebnisExtern = pruefeAuftrag(auswahl, 'extern')
+  const ergebnisLokal = pruefeAuftrag(auswahl, 'lokal')
   const befund1 = abgeleitet('befund-1', 'Befund 1', auswahl, frei1)
   const befund2 = abgeleitet('befund-2', 'Befund 2', auswahl, frei2)
   const gegenpruefung = abgeleitet('gegenpruefung', 'Gegenprüfung', [datei, befund1, befund2], false)
+  const befundLokal = abgeleitet('befund-lokal', 'Befund lokal', auswahl, false)
   const ergebnisGegen = pruefeAuftrag([datei, befund1, befund2], 'extern')
   const fertig1 = a.text !== '' && !a.isStreaming
   const fertig2 = b.text !== '' && !b.isStreaming
 
-  // Alle KI-Aufrufe laufen hier durch. Geprüft werden genau die Einträge, die bei diesem Aufruf rausgehen.
-  async function frage(ki: AIStatus, nachrichten: Nachricht[], eintraege: Eintrag[]): Promise<string> {
-    if (!pruefeAuftrag(eintraege, 'extern').erlaubt) {
+  // Alle KI-Aufrufe laufen hier durch. Geprüft werden genau die Einträge, die bei diesem Aufruf
+  // rausgehen, mit dem Ziel des Modells.
+  async function frage(
+    ki: AIStatus,
+    nachrichten: Nachricht[],
+    eintraege: Eintrag[],
+    ziel: Ziel,
+  ): Promise<string> {
+    if (!pruefeAuftrag(eintraege, ziel).erlaubt) {
       return ''
     }
     return ki.starte(nachrichten)
@@ -66,16 +75,21 @@ export default function Pruefbericht() {
     gegen.zuruecksetzen()
     // Die Notiz kommt mit, wenn sie gewählt ist. Ob sie rausgehen darf, entscheidet frage().
     const prompt = befundPrompt(gewaehlt, text, mitNotiz ? notiz : undefined)
-    await Promise.all([frage(a, prompt, auswahl), frage(b, prompt, auswahl)])
+    await Promise.all([
+      frage(a, prompt, auswahl, 'extern'),
+      frage(b, prompt, auswahl, 'extern'),
+      frage(lokal, prompt, auswahl, 'lokal'),
+    ])
   }
 
   // Die Gegenprüfung startet erst, wenn ein Mensch beide Befunde freigegeben hat
   async function starteGegenpruefung(gewaehlt: Datei, text: string): Promise<void> {
-    await frage(gegen, gegenpruefungPrompt(gewaehlt, text, a.text, b.text), [
-      gewaehlt,
-      befund1,
-      befund2,
-    ])
+    await frage(
+      gegen,
+      gegenpruefungPrompt(gewaehlt, text, a.text, b.text),
+      [gewaehlt, befund1, befund2],
+      'extern',
+    )
   }
 
   // Nur Start und Ende ansagen, nicht jedes Wortstück
@@ -86,6 +100,8 @@ export default function Pruefbericht() {
     status = 'Prüfung fertig. Ein Mensch entscheidet, welche Vorschläge übernommen werden.'
   } else if (fertig1 && fertig2) {
     status = 'Befunde fertig. Bitte lesen und für die Gegenprüfung freigeben.'
+  } else if (lokal.text !== '' && !ergebnisExtern.erlaubt) {
+    status = 'Lokaler Befund fertig. Extern ist die Auswahl gesperrt.'
   }
 
   return (
@@ -93,14 +109,22 @@ export default function Pruefbericht() {
       <h2 id="bericht-titel">Prüfbericht</h2>
       <p>
         Datei: <strong>{datei.titel}</strong>. Zwei Modelle prüfen sie unabhängig voneinander. Nach der
-        Freigabe durch einen Menschen vergleicht die Gegenprüfung beide Befunde.
+        Freigabe durch einen Menschen vergleicht die Gegenprüfung beide Befunde. Ein lokales Modell
+        (simuliert) prüft daneben, sein Ergebnis bleibt lokal.
       </p>
-      <Freigabeanzeige titel="Freigabe der Auswahl" ergebnis={ergebnis} />
+      <Freigabeanzeige titel="Freigabe extern (Modell A und B)" ergebnis={ergebnisExtern} />
+      <Freigabeanzeige
+        titel="Freigabe lokal (lokales Modell, simuliert)"
+        ergebnis={ergebnisLokal}
+        ziel="lokal"
+      />
       <p>
         {/* Gesperrt ohne Freigabe, ohne Datei oder während einer Prüfung. Die echte Sperre ist frage(). */}
         <button
           type="button"
-          disabled={!ergebnis.erlaubt || geladen === null || laeuft}
+          disabled={
+            !(ergebnisExtern.erlaubt || ergebnisLokal.erlaubt) || geladen === null || laeuft
+          }
           onClick={() => geladen && starteBefunde(datei, geladen.text)}
         >
           Befunde starten
@@ -110,6 +134,7 @@ export default function Pruefbericht() {
 
       <Befund eintrag={befund1} modell={MODELL_A} ki={a} />
       <Befund eintrag={befund2} modell={MODELL_B} ki={b} />
+      <Befund eintrag={befundLokal} modell={MODELL_LOKAL} ki={lokal} />
 
       <form>
         <fieldset>

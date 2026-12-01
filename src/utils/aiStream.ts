@@ -9,6 +9,10 @@ const API_KEY: string = import.meta.env.VITE_OPENAI_API_KEY ?? ''
 export const MODELL_A: string = import.meta.env.VITE_MODELL_A ?? ''
 export const MODELL_B: string = import.meta.env.VITE_MODELL_B ?? ''
 
+// Platzhalter für ein lokales Modell: läuft nur im Browser, es geht keine Anfrage ins Netz.
+// Später hier ein echtes lokales Modell anbinden, z. B. Ollama (OpenAI-kompatibel unter http://localhost:11434/v1).
+export const MODELL_LOKAL = 'lokal-simuliert'
+
 export interface Nachricht {
   role: 'system' | 'user'
   content: string
@@ -32,6 +36,15 @@ function fehlerText(status: number): string {
   return `OpenAI antwortet mit Status ${status}.`
 }
 
+function lokalSimuliert(nachrichten: Nachricht[], onChunk: (stueck: string) => void): string {
+  const eingabe = nachrichten.map((nachricht) => nachricht.content).join('\n')
+  const text =
+    `Simulation, keine Anfrage ins Netz. Ein lokales Modell hätte diese Eingabe geprüft ` +
+    `(${eingabe.length} Zeichen). Ende der Eingabe:\n…${eingabe.slice(-120)}`
+  onChunk(text)
+  return text
+}
+
 // Schickt die Nachrichten an ein Modell. Jedes Stück der Antwort geht sofort an onChunk,
 // am Ende kommt der ganze Text zurück.
 export async function chatStream(
@@ -39,6 +52,9 @@ export async function chatStream(
   nachrichten: Nachricht[],
   onChunk: (stueck: string) => void,
 ): Promise<string> {
+  if (modell === MODELL_LOKAL) {
+    return lokalSimuliert(nachrichten, onChunk)
+  }
   if (API_KEY === '') {
     throw new Error('Kein API-Key: VITE_OPENAI_API_KEY fehlt in .env.local.')
   }

@@ -3,6 +3,8 @@ import { Link, useSearchParams } from 'react-router-dom'
 import Befund from '../komponenten/Befund.tsx'
 import Dateiansicht from '../komponenten/Dateiansicht.tsx'
 import Freigabeanzeige from '../komponenten/Freigabeanzeige.tsx'
+import Schritt from '../komponenten/Schritt.tsx'
+import type { Zustand } from '../komponenten/Schritt.tsx'
 import { dateien, notiz } from '../daten/katalog.ts'
 import { useAI } from '../hooks/useAI.ts'
 import type { AIStatus } from '../hooks/useAI.ts'
@@ -35,7 +37,8 @@ export default function Pruefbericht() {
       <section aria-labelledby="bericht-titel">
         <h2 id="bericht-titel">Prüfbericht</h2>
         <p>
-          Keine Datei gewählt. <Link to="/">Zurück zum Prüfauftrag</Link>
+          Noch keine Datei gewählt. Bitte zuerst im Prüfauftrag eine Datei wählen und dann „Weiter zum
+          Prüfbericht“ anklicken. <Link to="/">Zum Prüfauftrag</Link>
         </p>
       </section>
     )
@@ -92,16 +95,47 @@ export default function Pruefbericht() {
     )
   }
 
-  // Nur Start und Ende ansagen, nicht jedes Wortstück
-  let status = ''
+  // Welcher Schritt ist dran? 5 heißt: alles fertig. Ist extern gesperrt, entfallen Schritt 3 und 4.
+  const nurLokal = !ergebnisExtern.erlaubt
+  let aktuell = 2
+  if (nurLokal && lokal.text !== '' && !lokal.isStreaming) {
+    aktuell = 5
+  } else if (gegen.text !== '' && !gegen.isStreaming) {
+    aktuell = 5
+  } else if (fertig1 && fertig2) {
+    aktuell = frei1 && frei2 ? 4 : 3
+  }
+  function zustand(nummer: number): Zustand {
+    if (nurLokal && nummer >= 3) {
+      return 'entfaellt'
+    }
+    if (nummer < aktuell) {
+      return 'erledigt'
+    }
+    return nummer === aktuell ? 'aktiv' : 'offen'
+  }
+
+  // Sagt immer den nächsten Schritt an, aber nicht jedes Wortstück
+  let status = 'Nächster Schritt: Befunde starten.'
   if (laeuft) {
     status = 'Prüfung läuft …'
+  } else if (geladen === null) {
+    status = 'Datei wird geladen …'
+  } else if (a.fehler || b.fehler) {
+    status = 'Ein Befund ist fehlgeschlagen, die Meldung steht beim Befund. Nächster Schritt: Befunde neu starten.'
+  } else if (gegen.fehler) {
+    status = 'Die Gegenprüfung ist fehlgeschlagen. Nächster Schritt: Gegenprüfung neu starten.'
   } else if (gegen.text !== '') {
-    status = 'Prüfung fertig. Ein Mensch entscheidet, welche Vorschläge übernommen werden.'
+    status = 'Fertig. Ein Mensch entscheidet, welche Vorschläge übernommen werden.'
+  } else if (nurLokal) {
+    status =
+      lokal.text !== ''
+        ? 'Fertig: Nur das lokale Modell hat geprüft.'
+        : 'Extern gesperrt: Nur das lokale Modell prüft. Nächster Schritt: Befunde starten.'
+  } else if (fertig1 && fertig2 && frei1 && frei2) {
+    status = 'Nächster Schritt: Gegenprüfung starten.'
   } else if (fertig1 && fertig2) {
-    status = 'Befunde fertig. Bitte lesen und für die Gegenprüfung freigeben.'
-  } else if (lokal.text !== '' && !ergebnisExtern.erlaubt) {
-    status = 'Lokaler Befund fertig. Extern ist die Auswahl gesperrt.'
+    status = 'Nächster Schritt: Befund 1 und 2 lesen und in Schritt 3 freigeben.'
   }
 
   return (
@@ -112,64 +146,111 @@ export default function Pruefbericht() {
         Freigabe durch einen Menschen vergleicht die Gegenprüfung beide Befunde. Ein lokales Modell
         (simuliert) prüft daneben, sein Ergebnis bleibt lokal.
       </p>
-      <Freigabeanzeige titel="Freigabe extern (Modell A und B)" ergebnis={ergebnisExtern} />
-      <Freigabeanzeige
-        titel="Freigabe lokal (lokales Modell, simuliert)"
-        ergebnis={ergebnisLokal}
-        ziel="lokal"
-      />
-      <p>
-        {/* Gesperrt ohne Freigabe, ohne Datei oder während einer Prüfung. Die echte Sperre ist frage(). */}
-        <button
-          type="button"
-          disabled={
-            !(ergebnisExtern.erlaubt || ergebnisLokal.erlaubt) || geladen === null || laeuft
+      <p role="status" className="naechster-schritt">
+        {status}
+      </p>
+
+      <ol className="schritte">
+        <Schritt
+          nummer={1}
+          titel="Freigabe prüfen"
+          zustand={zustand(1)}
+          bedienung={<p>Macht die Seite selbst: Was darf nach extern, was nur lokal?</p>}
+        >
+          <Freigabeanzeige titel="Freigabe extern (Modell A und B)" ergebnis={ergebnisExtern} />
+          <Freigabeanzeige
+            titel="Freigabe lokal (lokales Modell, simuliert)"
+            ergebnis={ergebnisLokal}
+            ziel="lokal"
+          />
+        </Schritt>
+
+        <Schritt
+          nummer={2}
+          titel="Befunde erstellen"
+          zustand={zustand(2)}
+          bedienung={
+            <>
+              <p>Modell A und B prüfen die Datei, das lokale Modell läuft mit.</p>
+              {/* Gesperrt ohne Freigabe, ohne Datei oder während einer Prüfung. Die echte Sperre ist frage(). */}
+              <button
+                type="button"
+                disabled={
+                  !(ergebnisExtern.erlaubt || ergebnisLokal.erlaubt) || geladen === null || laeuft
+                }
+                onClick={() => geladen && starteBefunde(datei, geladen.text)}
+              >
+                Befunde starten
+              </button>
+            </>
           }
-          onClick={() => geladen && starteBefunde(datei, geladen.text)}
         >
-          Befunde starten
-        </button>
-      </p>
-      <p role="status">{status}</p>
+          <Befund eintrag={befund1} modell={MODELL_A} ki={a} />
+          <Befund eintrag={befund2} modell={MODELL_B} ki={b} />
+          <Befund eintrag={befundLokal} modell={MODELL_LOKAL} ki={lokal} />
+        </Schritt>
 
-      <Befund eintrag={befund1} modell={MODELL_A} ki={a} />
-      <Befund eintrag={befund2} modell={MODELL_B} ki={b} />
-      <Befund eintrag={befundLokal} modell={MODELL_LOKAL} ki={lokal} />
-
-      <form>
-        <fieldset>
-          <legend>Befunde für die Gegenprüfung freigeben</legend>
-          <label>
-            <input
-              type="checkbox"
-              checked={frei1}
-              disabled={!fertig1 || laeuft}
-              onChange={(event) => setFrei1(event.target.checked)}
-            />{' '}
-            Befund 1 freigeben
-          </label>
-          <label>
-            <input
-              type="checkbox"
-              checked={frei2}
-              disabled={!fertig2 || laeuft}
-              onChange={(event) => setFrei2(event.target.checked)}
-            />{' '}
-            Befund 2 freigeben
-          </label>
-        </fieldset>
-      </form>
-      <Freigabeanzeige titel="Freigabe der Gegenprüfung" ergebnis={ergebnisGegen} />
-      <p>
-        <button
-          type="button"
-          disabled={!ergebnisGegen.erlaubt || geladen === null || laeuft}
-          onClick={() => geladen && starteGegenpruefung(datei, geladen.text)}
+        <Schritt
+          nummer={3}
+          titel="Befunde freigeben"
+          zustand={zustand(3)}
+          bedienung={
+            nurLokal ? (
+              <p>Entfällt, weil extern gesperrt ist.</p>
+            ) : (
+              <form>
+                <fieldset>
+                  <legend>Für die Gegenprüfung freigeben</legend>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={frei1}
+                      disabled={!fertig1 || laeuft}
+                      onChange={(event) => setFrei1(event.target.checked)}
+                    />{' '}
+                    Befund 1 freigeben
+                  </label>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={frei2}
+                      disabled={!fertig2 || laeuft}
+                      onChange={(event) => setFrei2(event.target.checked)}
+                    />{' '}
+                    Befund 2 freigeben
+                  </label>
+                </fieldset>
+              </form>
+            )
+          }
         >
-          Gegenprüfung starten
-        </button>
-      </p>
-      <Befund eintrag={gegenpruefung} modell={MODELL_A} ki={gegen} />
+          {nurLokal && <p>Befund 1 und 2 gibt es nicht, es ist nichts freizugeben.</p>}
+          {!nurLokal && !(fertig1 && fertig2) && <p>Wartet auf Befund 1 und 2.</p>}
+          {!nurLokal && fertig1 && fertig2 && (
+            <Freigabeanzeige titel="Freigabe der Gegenprüfung" ergebnis={ergebnisGegen} />
+          )}
+        </Schritt>
+
+        <Schritt
+          nummer={4}
+          titel="Gegenprüfung"
+          zustand={zustand(4)}
+          bedienung={
+            <>
+              <p>Vergleicht die freigegebenen Befunde.</p>
+              <button
+                type="button"
+                disabled={!ergebnisGegen.erlaubt || geladen === null || laeuft}
+                onClick={() => geladen && starteGegenpruefung(datei, geladen.text)}
+              >
+                Gegenprüfung starten
+              </button>
+            </>
+          }
+        >
+          <Befund eintrag={gegenpruefung} modell={MODELL_A} ki={gegen} />
+        </Schritt>
+      </ol>
 
       <section aria-labelledby="datei-titel">
         <h3 id="datei-titel">Geprüfte Datei</h3>

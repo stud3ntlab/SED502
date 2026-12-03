@@ -14,7 +14,8 @@ export default function Pruefauftrag() {
 
   // Wird bei jeder Änderung neu berechnet, wie der change-Listener in ESA 1
   const auswahl: Eintrag[] = mitNotiz ? [datei, notiz] : [datei]
-  const ergebnis = pruefeAuftrag(auswahl, 'extern')
+  const ergebnisExtern = pruefeAuftrag(auswahl, 'extern')
+  const ergebnisLokal = pruefeAuftrag(auswahl, 'lokal')
 
   return (
     <section aria-labelledby="auftrag-titel">
@@ -52,10 +53,16 @@ export default function Pruefauftrag() {
         </fieldset>
       </form>
 
-      <Freigabeanzeige ergebnis={ergebnis} />
-      {/* Gesperrt: kein Link, damit man gar nicht erst zum Bericht kommt */}
-      {ergebnis.erlaubt ? (
+      <Freigabeanzeige titel="Freigabe extern (Modell A und B)" ergebnis={ergebnisExtern} />
+      <Freigabeanzeige
+        titel="Freigabe lokal (lokales Modell, simuliert)"
+        ergebnis={ergebnisLokal}
+        ziel="lokal"
+      />
+      {/* Kein Link, wenn kein Ziel erlaubt ist, damit man gar nicht erst zum Bericht kommt */}
+      {ergebnisExtern.erlaubt || ergebnisLokal.erlaubt ? (
         <p>
+          {!ergebnisExtern.erlaubt && 'Extern gesperrt, im Bericht prüft nur das lokale Modell. '}
           {/* notiz=1 nimmt die Notiz mit, der Bericht prüft die Freigabe dann selbst noch einmal */}
           <Link to={`/bericht?datei=${datei.id}${mitNotiz ? '&notiz=1' : ''}`}>
             Weiter zum Prüfbericht

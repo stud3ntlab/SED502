@@ -53,24 +53,28 @@ export default function Pruefauftrag() {
         </fieldset>
       </form>
 
+      {/* Kein Link, wenn kein Ziel erlaubt ist, damit man gar nicht erst zum Bericht kommt */}
+      {ergebnisExtern.erlaubt || ergebnisLokal.erlaubt ? (
+        <p>
+          {/* notiz=1 nimmt die Notiz mit, der Bericht prüft die Freigabe dann selbst noch einmal */}
+          <Link
+            className="knopf-link"
+            to={`/bericht?datei=${datei.id}${mitNotiz ? '&notiz=1' : ''}`}
+          >
+            Weiter zum Prüfbericht <span aria-hidden="true">→</span>
+          </Link>
+          {!ergebnisExtern.erlaubt && ' Extern gesperrt, im Bericht prüft nur das lokale Modell.'}
+        </p>
+      ) : (
+        <p>Solange die Auswahl gesperrt ist, geht es nicht weiter zum Prüfbericht.</p>
+      )}
+
       <Freigabeanzeige titel="Freigabe extern (Modell A und B)" ergebnis={ergebnisExtern} />
       <Freigabeanzeige
         titel="Freigabe lokal (lokales Modell, simuliert)"
         ergebnis={ergebnisLokal}
         ziel="lokal"
       />
-      {/* Kein Link, wenn kein Ziel erlaubt ist, damit man gar nicht erst zum Bericht kommt */}
-      {ergebnisExtern.erlaubt || ergebnisLokal.erlaubt ? (
-        <p>
-          {!ergebnisExtern.erlaubt && 'Extern gesperrt, im Bericht prüft nur das lokale Modell. '}
-          {/* notiz=1 nimmt die Notiz mit, der Bericht prüft die Freigabe dann selbst noch einmal */}
-          <Link to={`/bericht?datei=${datei.id}${mitNotiz ? '&notiz=1' : ''}`}>
-            Weiter zum Prüfbericht
-          </Link>
-        </p>
-      ) : (
-        <p>Solange die Auswahl gesperrt ist, geht es nicht weiter zum Prüfbericht.</p>
-      )}
 
       <section aria-labelledby="vorschau-titel">
         <h3 id="vorschau-titel">Vorschau</h3>

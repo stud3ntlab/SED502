@@ -110,11 +110,106 @@ fieldset small {
 
 .dateiansicht li {
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 /* Zeilennummern grau, damit sie sich vom Inhalt abheben */
 .dateiansicht li::marker {
   color: var(--text-grau);
+}
+
+/* Zeigt immer den nächsten Schritt, damit man weiß, was zu tun ist */
+.naechster-schritt {
+  padding: 0.5rem 1rem;
+  border-left: 0.4rem solid var(--link);
+  background-color: var(--flaeche);
+  font-weight: bold;
+}
+
+button {
+  padding: 0.4rem 1rem;
+  font-size: 1rem;
+}
+
+/* Link im Stil eines Knopfs, damit der Weg zum Prüfbericht auffällt. Weiß auf --link: etwa 7 : 1 */
+.knopf-link {
+  display: inline-block;
+  margin-right: 0.75rem;
+  padding: 0.6rem 1.2rem;
+  border-radius: 0.5rem;
+  background-color: var(--link);
+  color: var(--hintergrund);
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.knopf-link:hover {
+  text-decoration: underline;
+}
+
+/* Der Prüfbericht braucht mehr Breite für zwei Spalten, Kopf und Fuß gehen mit */
+body:has(.schritte) :is(header, main, footer) {
+  max-width: 64rem;
+}
+
+/* Jeder Schritt: links was zu tun ist, rechts was dazugehört */
+.schritte {
+  padding: 0;
+  list-style: none;
+}
+
+.schritt {
+  display: grid;
+  grid-template-columns: 16rem 1fr;
+  gap: 1.5rem;
+  margin-bottom: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--rand);
+  border-left: 0.4rem solid var(--rand);
+  border-radius: 0.5rem;
+}
+
+.schritt.aktiv {
+  border-color: var(--link);
+}
+
+.schritt.erledigt {
+  border-left-color: var(--erlaubt);
+}
+
+.schritt.offen,
+.schritt.entfaellt {
+  color: var(--text-grau);
+}
+
+.schritt-titel {
+  margin-top: 0;
+  font-weight: bold;
+}
+
+.schritt-zustand {
+  font-weight: normal;
+}
+
+/* min-width: 0, sonst schieben lange Wörter die rechte Spalte über den Rand */
+.schritt-rechts {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.schritt-rechts h3 {
+  margin-top: 0;
+}
+
+.schritt-rechts section + section {
+  margin-top: 1.5rem;
+}
+
+/* Auf schmalen Bildschirmen stehen die zwei Spalten untereinander */
+@media (max-width: 40rem) {
+  .schritt {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* Der Text kommt als reiner Text mit Zeilenumbrüchen, pre-wrap zeigt sie an */

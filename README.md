@@ -166,6 +166,7 @@ Claude Code mit Claude Opus 5.5 Max nutzten wir zur Planung der Arbeitsschritte,
 Den Entwurf dieses README hat ebenfalls Claude Code geschrieben; wir haben ihn überarbeitet und ergänzt.
 ChatGPT 6.2 Sol Max verwendeten wir ergänzend als Quercheck für ausgewählte technische Lösungen sowie für sprachliche Überarbeitung einzelner README-Abschnitte.
 Alle KI-Vorschläge wurden von uns manuell geprüft, bei Bedarf angepasst und anschließend im Browser getestet (Funktions- und Plausibilitätsprüfung). Die Projektidee, das Szenario, die Priorisierung der Anforderungen sowie alle inhaltlichen Entscheidungen wurden von uns als Team selbst festgelegt.
+Übernommen haben wir vor allem die Grundstruktur der Komponenten und Hooks sowie die Streaming-Anbindung, jeweils nach Prüfung und Test im Browser. Angepasst haben wir die Freigabelogik, die wir schrittweise erweitert haben (Stufe für KI-Ausgaben, Freigabe durch einen Menschen, getrennte Freigabe für lokal und extern). Verworfen haben wir den ersten Aufbau des Prüfberichts: Beim Klicktest war der Ablauf nicht klar genug, deshalb haben wir ihn in eine Schrittliste mit zwei Spalten umgebaut.
 
 ## Offene Punkte für die Masterarbeit
 

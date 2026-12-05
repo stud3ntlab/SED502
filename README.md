@@ -121,6 +121,8 @@ und gehört nicht zur App. In den Dateien selbst steht das nicht, sonst hätten 
 | 29.11.2026 | Gemeinsamer Workshop und Gruppentreffen: bisherigen Code aufgearbeitet und umgesetzt, erste Commits (1–10) |
 | 30.11. – 01.12. | Erweiterungen mit Blick auf die Masterarbeit: Stufe für KI-Ausgaben, Freigabe durch einen Menschen, simuliertes lokales Modell (Commits 11–13) |
 | 03.12.2026 | Prüfauftrag mit Freigabe extern und lokal. Beim Klicktest war uns der Ablauf nicht klar genug, deshalb haben wir den Prüfbericht in Schritte mit zwei Spalten umgebaut (Commits 14–16). README geschrieben. |
+| 04.12.2026 | README fertiggestellt (Commit 17) |
+| 05.12.2026 | README ergänzt (Commits 18–19) |
 
 ## Aufgabenverteilung
 
@@ -156,6 +158,8 @@ Unsere Commits seit ESA 1, in dieser Reihenfolge:
 | 15 | student_2 | Update: Prüfbericht als Schrittliste mit zwei Spalten |
 | 16 | student_1 | Update: Layout für Schritte, Weiter-Knopf im Prüfauftrag |
 | 17 | student_1 (mit student_2) | Update: README |
+| 18 | student_2 | Update: README |
+| 19 | student_2 | Update: README |
 
 Nachprüfen kann man das mit `git shortlog -sn esa1..esa2`. Die Commits vor dem Tag `esa1` gehören zu ESA 1.
 Das war eine Einzelarbeit von student_1 (damals unter dem Namen `stud3nt`) und zählt hier nicht mit.
@@ -166,7 +170,8 @@ Claude Code mit Claude Opus 5.5 Max nutzten wir zur Planung der Arbeitsschritte,
 Den Entwurf dieses README hat ebenfalls Claude Code geschrieben; wir haben ihn überarbeitet und ergänzt.
 ChatGPT 6.2 Sol Max verwendeten wir ergänzend als Quercheck für ausgewählte technische Lösungen sowie für sprachliche Überarbeitung einzelner README-Abschnitte.
 Alle KI-Vorschläge wurden von uns manuell geprüft, bei Bedarf angepasst und anschließend im Browser getestet (Funktions- und Plausibilitätsprüfung). Die Projektidee, das Szenario, die Priorisierung der Anforderungen sowie alle inhaltlichen Entscheidungen wurden von uns als Team selbst festgelegt.
-Übernommen haben wir vor allem die Grundstruktur der Komponenten und Hooks sowie die Streaming-Anbindung, jeweils nach Prüfung und Test im Browser. Angepasst haben wir die Freigabelogik, die wir schrittweise erweitert haben (Stufe für KI-Ausgaben, Freigabe durch einen Menschen, getrennte Freigabe für lokal und extern). Verworfen haben wir den ersten Aufbau des Prüfberichts: Beim Klicktest war der Ablauf nicht klar genug, deshalb haben wir ihn in eine Schrittliste mit zwei Spalten umgebaut.
+Übernommen haben wir vor allem die Grundstruktur der Komponenten und Hooks sowie die Streaming-Anbindung, jeweils nach Prüfung und Test im Browser. Angepasst haben wir 
+die Freigabelogik, die wir schrittweise erweitert haben (Stufe für KI-Ausgaben, Freigabe durch einen Menschen, getrennte Freigabe für lokal und extern). Verworfen haben wir den ersten Aufbau des Prüfberichts: Beim Klicktest war der Ablauf nicht klar genug, deshalb haben wir ihn in eine Schrittliste mit zwei Spalten umgebaut.
 
 ## Offene Punkte für die Masterarbeit
 
